@@ -2,8 +2,6 @@
 
 Proyecto en equipo para simular un motor de corriente directa (DC) y controlarlo con un PID, usando **Python**.
 
-Esta guía está pensada para gente que **nunca ha programado**. Síganla en orden y sin saltarse pasos.
-
 ---
 
 ## Índice
