@@ -1,18 +1,6 @@
-# Entorno virtual (cada quien tiene el suyo)
-venv/
-.venv/
-env/
-
-# Python
 __pycache__/
 *.pyc
-*.pyo
-
-# Editores / sistema
-.vscode/
+resultados/
+.venv/
 .idea/
-.DS_Store
-Thumbs.db
-
-# Resultados generados
-*.log
+.vscode/
