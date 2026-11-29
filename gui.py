@@ -30,7 +30,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dcsim.blocks import (BLOCK_H, BLOCK_W, TEMPLATES, ControllerBlock, Diagram,  # noqa: E402
+from dcsim.blocks import (BLOCK_H, BLOCK_W, TEMPLATES, BeltBlock, ControllerBlock, Diagram,  # noqa: E402
                           LoadBlock, MotorBlock, ReferenceBlock, ScopeBlock,
                           SensorBlock, Wire, WireError)
 from dcsim.controllers import REGISTRY  # noqa: E402
@@ -130,6 +130,7 @@ class App(tk.Tk):
         menu.add_cascade(label="Controlador", menu=ctl)
         menu.add_command(label="Motor", command=lambda: self.add_block(MotorBlock()))
         menu.add_command(label="Carga (perturbación)", command=lambda: self.add_block(LoadBlock()))
+        menu.add_command(label="Banda transportadora", command=lambda: self.add_block(BeltBlock()))
         menu.add_command(label="Sensor (ruido)", command=lambda: self.add_block(SensorBlock()))
         menu.add_command(label="Gráfica", command=lambda: self.add_block(ScopeBlock()))
         add["menu"] = menu
