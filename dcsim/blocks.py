@@ -212,6 +212,45 @@ class LoadBlock(Block):
         return f"{_f(self.values.get('tl'), '{:.3f}')} N·m"
 
 
+class BeltBlock(Block):
+    """Banda transportadora: convierte la velocidad del motor en par de carga.
+
+    Rodillo de radio r que mueve una banda con carga de masa m:
+        v_banda = r * w
+        T = r * (mu * m * g * tanh(w/0.5) + c * r * w)      [N·m]
+    La inercia que la banda agrega al eje (m * r^2) NO sale de este bloque:
+    se suma a J del Motor (la plantilla ya lo hace).
+    """
+    type_key, label = "belt", "Banda"
+    color, edge = "#fce7f3", "#db2777"
+    inputs = (Port("w", "ω", "speed"),)
+    outputs = (Port("tl", "T", "torque"), Port("v", "v", "speed"))
+
+    def __init__(self):
+        super().__init__()
+        self.m, self.r, self.mu, self.c = 2.0, 0.02, 0.05, 0.2
+
+    def param_specs(self):
+        return [ParamSpec("m", "Masa en banda", "kg", 0, 10),
+                ParamSpec("r", "Radio rodillo", "m", 0.005, 0.05),
+                ParamSpec("mu", "Fricción μ", "", 0, 0.3),
+                ParamSpec("c", "Fricción viscosa", "N·s/m", 0, 1)]
+
+    def evaluate(self, t, dt, ins):
+        w = ins.get("w")
+        if w is None:
+            self.values = {"tl": None, "v": None}
+        else:
+            seco = self.mu * self.m * 9.81 * math.tanh(w / 0.5)   # tanh suaviza el signo cerca de 0
+            self.values = {"tl": self.r * (seco + self.c * self.r * w),
+                           "v": self.r * w}
+        return self.values
+
+    def display(self):
+        return (f"{_f(self.values.get('tl'), '{:.3f}')} N·m\n"
+                f"{_f(self.values.get('v'), '{:.2f}')} m/s")
+
+
 class SensorBlock(Block):
     type_key, label = "sensor", "Sensor"
     color, edge = "#ede9fe", "#8b5cf6"
@@ -380,7 +419,7 @@ class ScopeBlock(Block):
 
 
 BLOCK_TYPES = {c.type_key: c for c in (ReferenceBlock, ControllerBlock, MotorBlock,
-                                       LoadBlock, SensorBlock, ScopeBlock)}
+                                       LoadBlock, SensorBlock, BeltBlock, ScopeBlock)}
 
 
 # ---------------------------------------------------------------------- #
@@ -603,6 +642,32 @@ def template_compare(v_limit: float = 12.0) -> Diagram:
         _wire(dg, m, s1, "w")
         _wire(dg, c, s2)
     _wire(dg, ref, s1)
+    return dg
+
+
+def template_belt(v_limit: float = 12.0) -> Diagram:
+    """Lazo cerrado con PID moviendo una banda transportadora (carga mecánica)."""
+    dg = Diagram(v_limit=v_limit)
+    ref = dg.add(ReferenceBlock(), 20, 150)
+    pid = dg.add(ControllerBlock("pid", v_limit=v_limit), 200, 150)
+    mot = dg.add(MotorBlock(), 400, 150)
+    belt = dg.add(BeltBlock(), 400, 20)
+    s1 = dg.add(ScopeBlock(), 660, 60)
+    s2 = dg.add(ScopeBlock(), 660, 230)
+    s1.name, s2.name = "Velocidad", "Voltaje, corriente y par de la banda"
+    # La banda suma inercia al eje: J_total = J_motor + m*r^2
+    mot.set_param("J", mot.get_param("J") + belt.m * belt.r ** 2)
+    pid.tune(mot.motor)                         # re-sintoniza con la J nueva
+    _wire(dg, ref, pid)
+    _wire(dg, pid, mot)
+    _wire(dg, mot, pid, "w", "y")
+    _wire(dg, mot, belt, "w", "w")              # ω del motor -> banda
+    _wire(dg, belt, mot, "tl", "tl")            # par de la banda -> motor
+    _wire(dg, ref, s1)
+    _wire(dg, mot, s1, "w")
+    _wire(dg, pid, s2)
+    _wire(dg, mot, s2, "i")
+    _wire(dg, belt, s2, "tl")
     return dg
 
 
