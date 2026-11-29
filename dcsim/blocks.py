@@ -673,4 +673,5 @@ def template_belt(v_limit: float = 12.0) -> Diagram:
 
 TEMPLATES = {"Lazo cerrado con PID": template_pid,
              "Comparar PID vs PIF": template_compare,
+             "PID con banda transportadora": template_belt,
              "Vacío": lambda v_limit=12.0: Diagram(v_limit=v_limit)}
