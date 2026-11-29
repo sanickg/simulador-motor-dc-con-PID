@@ -182,6 +182,26 @@ en que lo conectas.
 
 Cargar una plantilla reemplaza el diagrama actual (conserva V máx, velocidad y ventana).
 
+#### Plantilla «PID con banda transportadora»
+
+Lazo cerrado Referencia → PID → Motor donde el motor mueve una **banda transportadora**
+(bloque **Banda**, también disponible en *Agregar bloque → Banda transportadora*). La
+banda es la carga mecánica del motor y se modela con un rodillo de radio `r` y una masa
+`m` sobre la banda:
+
+- **Par de carga:** `T = r·(μ·m·g·tanh(ω/0.5) + c·r·ω)` (fricción seca suavizada más
+  fricción viscosa). Entra al motor por su puerto `T`, así que el bloque Banda toma `ω`
+  del Motor y le devuelve `T`; el lazo no es algebraico porque el Motor no tiene
+  transmisión directa.
+- **Velocidad lineal:** la salida `v = r·ω` [m/s] se puede enviar a una Gráfica.
+- **Inercia reflejada:** la banda suma `m·r²` a la inercia `J` del Motor. La plantilla ya
+  lo hace y re-sintoniza el PID. Si cambias `m` o `r` después, ajusta `J` a mano
+  (`J = J_motor + m·r²`) y pulsa **Auto-sintonizar**.
+
+Parámetros editables de la Banda: masa en banda `m` [kg], radio del rodillo `r` [m],
+fricción seca `μ` y fricción viscosa `c` [N·s/m]. Valores por defecto: m = 2 kg,
+r = 0.02 m, μ = 0.05, c = 0.2 (≈ 0.03 N·m de par a 100 rad/s, es decir, 2 m/s de banda).
+
 ### Atajos y detalles de uso
 
 | Tecla / gesto | Efecto |
